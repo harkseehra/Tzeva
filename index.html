@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tzeva — Colour grades from the shows you love</title>
+<meta name="description" content="Tzeva applies movie and series colour grades to your photos, in your browser. Ten shows, two sliders, highest-quality JPEG download.">
+<style>
+:root{--bg:#0D1330;--raised:#171E42;--raised2:#1E2650;--ink:#E3E6F0;--dim:#AEB8D6;--accent:#8AA5FF;--accent-ink:#0D1330;--rule:#2E3A6B;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.6}
+header{padding:28px 24px 8px;max-width:1180px;margin:0 auto}
+.logo{font-size:42px;line-height:1;margin:0;letter-spacing:.02em}
+.logo span{color:var(--accent)}
+.hebrew{color:var(--accent);font-size:22px;margin-left:10px}
+.tag{color:var(--dim);font-size:18px;margin:10px 0 0;max-width:640px}
+main{max-width:1180px;margin:0 auto;padding:18px 24px 48px}
+.stage{background:var(--raised);border:1px solid var(--rule);border-radius:var(--radius);padding:18px}
+#previewWrap{position:relative;background:#070B1E;border-radius:12px;min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{max-width:100%;height:auto;display:block;border-radius:8px}
+.empty{padding:48px 20px;text-align:center;color:var(--dim)}
+.empty h2{color:var(--ink);margin:0 0 8px;font-size:26px}
+.drop{border:2px dashed var(--rule);border-radius:12px;padding:28px;margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 22px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.samples{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+.samples button{background:var(--raised2);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:8px 14px}
+.rowlabel{margin:28px 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.shows{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.show{text-align:left;background:var(--raised);border:1px solid var(--rule);border-radius:14px;padding:14px;color:var(--ink);scroll-snap-align:start}
+.show[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.show h3{margin:8px 0 2px;font-size:19px}
+.show p{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
+.swatch{height:8px;border-radius:99px}
+.controls{background:var(--raised);border:1px solid var(--rule);border-radius:var(--radius);padding:20px;margin-top:20px;display:grid;gap:18px}
+.control label{display:flex;justify-content:space-between;font-weight:700}
+.control output{color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.note{color:var(--dim);font-size:15px}
+.note strong{color:var(--ink)}
+footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--dim)}
+@media(max-width:640px){.logo{font-size:32px}header,main{padding-left:16px;padding-right:16px}.shows{grid-auto-columns:78%}}
+</style>
+</head>
+<body>
+<header>
+<h1 class="logo">Tzeva <span class="hebrew">צֶבַע</span></h1>
+<p class="tag">Colour grades from the shows you love. Upload a photo, pick a show, tune it — and take home a highest-quality JPEG.</p>
+</header>
+<main>
+<section class="stage" aria-label="Photo editor">
+<div id="previewWrap">
+<canvas id="canvas" hidden></canvas>
+<div class="empty" id="empty">
+<h2>Start with a photo</h2>
+<p>Your photo never leaves your device. Everything happens in this browser.</p>
+<div class="drop" id="drop">
+<p>Drop a photo here, or</p>
+<button class="btn" id="uploadBtn" type="button">Choose a photo</button>
+<input type="file" id="fileInput" accept="image/*" hidden>
+<div class="samples">
+<button type="button" data-sample="https://picsum.photos/seed/tzeva-street/1200/800">Try a street scene</button>
+<button type="button" data-sample="https://picsum.photos/seed/tzeva-portrait/1200/800">Try a portrait</button>
+<button type="button" data-sample="https://picsum.photos/seed/tzeva-landscape/1200/800">Try a landscape</button>
+</div>
+</div>
+</div>
+</div>
+<p class="note" id="fileName" hidden></p>
+</section>
+
+<p class="rowlabel">1 &middot; Pick a show</p>
+<div class="shows" id="shows" role="group" aria-label="Show filters"></div>
+
+<p class="rowlabel">2 &middot; Tune it — two sliders only</p>
+<section class="controls">
+<div class="control"><label for="intensity">Intensity <output id="intensityOut">100%</output></label><input type="range" id="intensity" min="0" max="100" value="100"></div>
+<div class="control"><label for="grain">Grain <output id="grainOut">25</output></label><input type="range" id="grain" min="0" max="100" value="25"></div>
+<div class="actions">
+<button class="btn" id="downloadBtn" type="button" disabled>Download JPEG — highest quality</button>
+<button class="btn ghost" id="holdBtn" type="button" disabled>Hold to see original</button>
+<button class="btn ghost" id="resetBtn" type="button" disabled>Reset</button>
+</div>
+<p class="note">Download is JPEG at maximum quality — the format social media wants. Instagram and the rest turn PNGs into JPEGs anyway, so JPEG at full quality is the cleanest way home.</p>
+</section>
+</main>
+<footer><p><strong>Tzeva</strong> — ten shows, two sliders, one photo at a time. Built on GitHub Pages.</p></footer>
+<script>
+const FILTERS=[
+{id:'peaky',name:'Peaky Blinders',desc:'Cold blue-grey, smoke and soot.',swatch:'linear-gradient(90deg,#5a6b7d,#2b3442)',b:94,c:118,s:42,sep:22,h:-8,g:18,tint:'#5a6b7d',tintA:.18,grain:35},
+{id:'ozark',name:'Ozark',desc:'Cold teal, muted and gloomy.',swatch:'linear-gradient(90deg,#2a6b6b,#1d3a3a)',b:96,c:112,s:58,sep:12,h:18,g:8,tint:'#2a6b6b',tintA:.18,grain:22},
+{id:'breaking',name:'Breaking Bad',desc:'Warm desert amber, hard sun.',swatch:'linear-gradient(90deg,#c98a2e,#7a4a12)',b:104,c:122,s:118,sep:32,h:-12,g:0,tint:'#c98a2e',tintA:.20,grain:28},
+{id:'wednesday',name:'Wednesday',desc:'Gothic near-monochrome, cold purple edge.',swatch:'linear-gradient(90deg,#6b6b8a,#111116)',b:92,c:128,s:18,sep:8,h:-20,g:72,tint:'#6b6b8a',tintA:.15,grain:12},
+{id:'stranger',name:'Stranger Things',desc:'Warm 80s neon, red glow.',swatch:'linear-gradient(90deg,#b34724,#3a1414)',b:102,c:118,s:132,sep:28,h:-18,g:0,tint:'#b34724',tintA:.18,grain:30},
+{id:'crown',name:'The Crown',desc:'Soft gold, polished and royal.',swatch:'linear-gradient(90deg,#c9a86a,#5a4420)',b:105,c:108,s:102,sep:24,h:-6,g:0,tint:'#c9a86a',tintA:.16,grain:8},
+{id:'thrones',name:'Game of Thrones',desc:'Icy steel blue, desaturated.',swatch:'linear-gradient(90deg,#7a9ab5,#22303e)',b:94,c:116,s:48,sep:6,h:12,g:22,tint:'#7a9ab5',tintA:.20,grain:25},
+{id:'narcos',name:'Narcos',desc:'Yellowed 80s film, faded and dusty.',swatch:'linear-gradient(90deg,#d9b45a,#6b5316)',b:103,c:112,s:108,sep:38,h:-14,g:0,tint:'#d9b45a',tintA:.20,grain:32},
+{id:'dark',name:'Dark',desc:'Green-grey, heavy shadow.',swatch:'linear-gradient(90deg,#5a6b5a,#141a14)',b:90,c:120,s:52,sep:10,h:10,g:18,tint:'#5a6b5a',tintA:.18,grain:28},
+{id:'detective',name:'True Detective',desc:'Hazy yellow, southern gothic.',swatch:'linear-gradient(90deg,#d9c06a,#5a4a1a)',b:101,c:110,s:88,sep:42,h:-10,g:0,tint:'#d9c06a',tintA:.20,grain:30}
+];
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+const emptyEl=document.getElementById('empty'),fileNameEl=document.getElementById('fileName');
+const intensityEl=document.getElementById('intensity'),grainEl=document.getElementById('grain');
+const intensityOut=document.getElementById('intensityOut'),grainOut=document.getElementById('grainOut');
+const downloadBtn=document.getElementById('downloadBtn'),holdBtn=document.getElementById('holdBtn'),resetBtn=document.getElementById('resetBtn');
+let img=null,imgName='photo',filterId='peaky',holding=false;
+const noise=document.createElement('canvas');noise.width=noise.height=160;
+(function(){const nctx=noise.getContext('2d');const d=nctx.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=v;d.data[i+1]=v;d.data[i+2]=v;d.data[i+3]=255;}nctx.putImageData(d,0,0);})();
+function lerp(a,b,t){return a+(b-a)*t;}
+function current(){return FILTERS.find(function(f){return f.id===filterId;});}
+function filterString(f,t){const b=lerp(100,f.b,t),c=lerp(100,f.c,t),s=lerp(100,f.s,t),sep=lerp(0,f.sep,t),h=lerp(0,f.h,t),g=lerp(0,f.g,t);return 'brightness('+b+'%) contrast('+c+'%) saturate('+s+'%) sepia('+sep+'%) hue-rotate('+h+'deg) grayscale('+g+'%)';}
+function render(targetCtx,w,h){
+  const f=current(),t=holding?0:(+intensityEl.value/100),grain=holding?0:+grainEl.value;
+  targetCtx.clearRect(0,0,w,h);
+  targetCtx.filter=filterString(f,t);
+  targetCtx.drawImage(img,0,0,w,h);
+  targetCtx.filter='none';
+  if(!holding&&t>0){targetCtx.globalCompositeOperation='overlay';targetCtx.globalAlpha=f.tintA*t;targetCtx.fillStyle=f.tint;targetCtx.fillRect(0,0,w,h);targetCtx.globalAlpha=1;targetCtx.globalCompositeOperation='source-over';}
+  if(grain>0){const a=(grain/100)*0.32;targetCtx.globalAlpha=a;targetCtx.globalCompositeOperation='overlay';const ox=Math.random()*160|0,oy=Math.random()*160|0;for(let y=-oy;y<h;y+=160)for(let x=-ox;x<w;x+=160)targetCtx.drawImage(noise,x,y);targetCtx.globalAlpha=1;targetCtx.globalCompositeOperation='source-over';}
+}
+function drawPreview(){
+  if(!img)return;
+  const maxW=1180,scale=Math.min(1,maxW/img.naturalWidth);
+  canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+  canvas.hidden=false;emptyEl.hidden=true;
+  render(ctx,canvas.width,canvas.height);
+  fileNameEl.hidden=false;fileNameEl.textContent=imgName+' — '+current().name+' at '+intensityEl.value+'% intensity, grain '+grainEl.value+'.';
+  downloadBtn.disabled=false;holdBtn.disabled=false;resetBtn.disabled=false;
+}
+function loadImage(src,name){const im=new Image();im.crossOrigin='anonymous';im.onload=function(){img=im;imgName=name;drawPreview();};im.onerror=function(){alert('That photo could not be loaded. Please try another file.');};im.src=src;}
+const showsEl=document.getElementById('shows');
+FILTERS.forEach(function(f){
+  const b=document.createElement('button');b.type='button';b.className='show';b.setAttribute('aria-pressed',f.id===filterId?'true':'false');
+  const sw=document.createElement('span');sw.className='swatch';sw.style.display='block';sw.style.background=f.swatch;b.appendChild(sw);
+  const h=document.createElement('h3');h.textContent=f.name;b.appendChild(h);
+  const p=document.createElement('p');p.textContent=f.desc;b.appendChild(p);
+  b.onclick=function(){filterId=f.id;grainEl.value=f.grain;grainOut.textContent=f.grain;document.querySelectorAll('.show').forEach(function(x){x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');drawPreview();};
+  showsEl.appendChild(b);
+});
+intensityEl.oninput=function(){intensityOut.textContent=intensityEl.value+'%';drawPreview();};
+grainEl.oninput=function(){grainOut.textContent=grainEl.value;drawPreview();};
+document.getElementById('uploadBtn').onclick=function(){document.getElementById('fileInput').click();};
+document.getElementById('fileInput').onchange=function(e){const file=e.target.files[0];if(!file)return;loadImage(URL.createObjectURL(file),file.name);};
+const drop=document.getElementById('drop');
+['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();});});
+drop.addEventListener('drop',function(e){e.preventDefault();const file=e.dataTransfer.files[0];if(file)loadImage(URL.createObjectURL(file),file.name);});
+document.querySelectorAll('[data-sample]').forEach(function(b){b.onclick=function(){loadImage(b.dataset.sample,b.textContent.replace('Try a ','')+' sample');};});
+holdBtn.addEventListener('pointerdown',function(){holding=true;drawPreview();});
+['pointerup','pointerleave','pointercancel'].forEach(function(ev){holdBtn.addEventListener(ev,function(){holding=false;drawPreview();});});
+resetBtn.onclick=function(){intensityEl.value=100;intensityOut.textContent='100%';grainEl.value=current().grain;grainOut.textContent=current().grain;drawPreview();};
+downloadBtn.onclick=function(){
+  if(!img)return;
+  const scale=Math.min(1,4000/img.naturalWidth);
+  const out=document.createElement('canvas');out.width=Math.round(img.naturalWidth*scale);out.height=Math.round(img.naturalHeight*scale);
+  const octx=out.getContext('2d');const wasHolding=holding;holding=false;render(octx,out.width,out.height);holding=wasHolding;
+  out.toBlob(function(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tzeva-'+current().id+'.jpg';a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},5000);},'image/jpeg',1.0);
+};
+</script>
+</body>
+</html>
