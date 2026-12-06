@@ -5,58 +5,95 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tzeva — Colour grades from the shows you love</title>
 <meta name="description" content="Tzeva applies movie and series colour grades to your photos, in your browser. Ten shows, two sliders, highest-quality JPEG download.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0D1330;--raised:#171E42;--raised2:#1E2650;--ink:#E3E6F0;--dim:#AEB8D6;--accent:#8AA5FF;--accent-ink:#0D1330;--rule:#2E3A6B;--radius:16px}
+:root{
+  --bg:#141414;--bg-deep:#000000;--surface:#181818;--surface-raised:#2F2F2F;
+  --text:#FFFFFF;--text-muted:#B3B3B3;--text-secondary:#E5E5E5;--text-caption:#808080;
+  --border:#404040;--border-subtle:#333333;--input-bg:#161616;
+  --accent:#8AA5FF;--accent-hover:#A2B6FF;--accent-pressed:#7494FF;--accent-on:#0B1020;
+  --radius-sm:2px;--radius:4px;--radius-lg:6px;--radius-pill:9999px;
+  --space-xs:4px;--space-sm:8px;--space-md:12px;--space:16px;--space-lg:24px;--space-xl:32px;--space-xxl:48px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif;line-height:1.6}
-header{padding:28px 24px 8px;max-width:1180px;margin:0 auto}
-.logo{font-size:42px;line-height:1;margin:0;letter-spacing:.02em}
-.logo span{color:var(--accent)}
-.hebrew{color:var(--accent);font-size:22px;margin-left:10px}
-.tag{color:var(--dim);font-size:18px;margin:10px 0 0;max-width:640px}
-main{max-width:1180px;margin:0 auto;padding:18px 24px 48px}
-.stage{background:var(--raised);border:1px solid var(--rule);border-radius:var(--radius);padding:18px}
-#previewWrap{position:relative;background:#070B1E;border-radius:12px;min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-canvas{max-width:100%;height:auto;display:block;border-radius:8px}
-.empty{padding:48px 20px;text-align:center;color:var(--dim)}
-.empty h2{color:var(--ink);margin:0 0 8px;font-size:26px}
-.drop{border:2px dashed var(--rule);border-radius:12px;padding:28px;margin-top:18px}
+body{margin:0;background:var(--bg);color:var(--text-muted);font-family:"Inter","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5}
+a{color:var(--accent)}
+h1,h2,h3{color:var(--text);margin:0}
 button{font:inherit;cursor:pointer}
-.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:12px 22px;font-weight:700}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+/* Top nav — 68px, solid on scroll */
+header.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border-subtle)}
+.top-inner{max-width:1400px;margin:0 auto;padding:0 4vw;height:68px;display:flex;align-items:center;gap:24px}
+.wordmark{font-size:24px;font-weight:700;letter-spacing:.02em;color:var(--accent);text-decoration:none;line-height:1}
+.wordmark span{color:var(--text);font-weight:500;font-size:14px;margin-left:8px}
+.top nav{margin-left:auto;display:flex;gap:24px}
+.top nav span{font-size:14px;color:var(--text-secondary)}
+.top nav span.active{color:var(--text);font-weight:700}
+/* Hero — full-bleed, gradient into canvas */
+.hero{max-width:1400px;margin:0 auto;padding:var(--space-xxl) 4vw var(--space-lg);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(20,20,20,0) 60%,var(--bg) 100%)}
+.hero h1{font-size:40px;line-height:1.15;font-weight:700;letter-spacing:-.01em;max-width:720px}
+.hero h1 .heb{color:var(--accent);font-size:28px;margin-left:10px}
+.hero p{font-size:18px;line-height:1.4;color:var(--text-secondary);max-width:640px;margin:12px 0 0}
+.hero p strong{color:var(--text);font-weight:500}
+main{max-width:1400px;margin:0 auto;padding:0 4vw var(--space-xxl)}
+/* Stage */
+.stage{background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:var(--space-lg)}
+#previewWrap{position:relative;background:var(--bg-deep);border-radius:var(--radius);min-height:320px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{max-width:100%;height:auto;display:block;border-radius:var(--radius)}
+.empty{padding:48px 20px;text-align:center}
+.empty h2{font-size:24px;line-height:1.25;margin:0 0 8px}
+.empty p{margin:0;font-size:14px}
+.drop{border:1px dashed var(--border);border-radius:var(--radius-lg);padding:28px;margin-top:24px}
+.btn{background:var(--text);color:#000000;border:0;border-radius:var(--radius);padding:8px 24px;font-size:16px;font-weight:700}
+.btn:hover{background:rgba(255,255,255,.75)}
+.btn.accent{background:var(--accent);color:var(--accent-on)}
+.btn.accent:hover{background:var(--accent-hover)}
+.btn.ghost{background:rgba(109,109,110,.7);color:var(--text);border:0;border-radius:var(--radius);padding:8px 24px;font-size:16px;font-weight:700}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.samples{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;justify-content:center}
-.samples button{background:var(--raised2);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:8px 14px}
-.rowlabel{margin:28px 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.shows{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
-.show{text-align:left;background:var(--raised);border:1px solid var(--rule);border-radius:14px;padding:14px;color:var(--ink);scroll-snap-align:start}
+.samples{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+.samples button{background:var(--surface-raised);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-pill);padding:8px 14px;font-size:14px}
+/* Rows — Netflix row pattern */
+.rowlabel{margin:32px 0 12px;font-size:20px;line-height:1.3;font-weight:700;color:var(--text)}
+.rowlabel span{display:block;font-size:14px;font-weight:400;color:var(--text-muted);margin-top:4px}
+.shows{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scroll-snap-type:x mandatory}
+.show{flex:0 0 220px;text-align:left;background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--radius);padding:0 0 12px;color:var(--text-muted);scroll-snap-align:start;overflow:hidden;transition:transform 300ms cubic-bezier(0,0,.2,1),box-shadow 300ms cubic-bezier(0,0,.2,1)}
+.show:hover{transform:scale(1.04);box-shadow:0 12px 24px rgba(0,0,0,.8);z-index:2}
 .show[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.show h3{margin:8px 0 2px;font-size:19px}
-.show p{margin:0;color:var(--dim);font-size:14px;line-height:1.45}
-.swatch{height:8px;border-radius:99px}
-.controls{background:var(--raised);border:1px solid var(--rule);border-radius:var(--radius);padding:20px;margin-top:20px;display:grid;gap:18px}
-.control label{display:flex;justify-content:space-between;font-weight:700}
+.show h3{margin:12px 12px 2px;font-size:18px;line-height:1.4;font-weight:500;color:var(--text)}
+.show p{margin:0 12px;font-size:14px;line-height:1.5}
+.swatch{height:64px;display:block}
+.controls{background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:20px;margin-top:8px;display:grid;gap:18px}
+.control label{display:flex;justify-content:space-between;font-weight:700;color:var(--text);font-size:16px}
 .control output{color:var(--accent)}
 input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
-.note{color:var(--dim);font-size:15px}
-.note strong{color:var(--ink)}
-footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--dim)}
-@media(max-width:640px){.logo{font-size:32px}header,main{padding-left:16px;padding-right:16px}.shows{grid-auto-columns:78%}}
+.note{font-size:14px}
+.note strong{color:var(--text);font-weight:500}
+footer{max-width:1400px;margin:0 auto;padding:0 4vw 40px;color:var(--text-caption);font-size:12px;line-height:1.4}
+@media(max-width:640px){.hero h1{font-size:32px}.top nav{display:none}.show{flex-basis:78%}}
 </style>
 </head>
 <body>
-<header>
-<h1 class="logo">Tzeva <span class="hebrew">צֶבַע</span></h1>
-<p class="tag">Colour grades from the shows you love. Upload a photo, pick a show, tune it — and take home a highest-quality JPEG.</p>
+<header class="top">
+<div class="top-inner">
+<a class="wordmark" href="#">TZEVA <span>צֶבַע</span></a>
+<nav aria-label="Sections"><span class="active">Filters</span><span>Shows</span><span>About</span></nav>
+</div>
 </header>
+
+<section class="hero">
+<h1>Colour grades from the shows you love <span class="heb">צֶבַע</span></h1>
+<p>Upload a photo, pick a show, tune it — and take home a <strong>highest-quality JPEG</strong>. Your photo never leaves your device.</p>
+</section>
+
 <main>
 <section class="stage" aria-label="Photo editor">
 <div id="previewWrap">
 <canvas id="canvas" hidden></canvas>
 <div class="empty" id="empty">
 <h2>Start with a photo</h2>
-<p>Your photo never leaves your device. Everything happens in this browser.</p>
+<p>Everything happens in this browser, on your device.</p>
 <div class="drop" id="drop">
 <p>Drop a photo here, or</p>
 <button class="btn" id="uploadBtn" type="button">Choose a photo</button>
@@ -72,34 +109,34 @@ footer{max-width:1180px;margin:0 auto;padding:0 24px 40px;color:var(--dim)}
 <p class="note" id="fileName" hidden></p>
 </section>
 
-<p class="rowlabel">1 &middot; Pick a show</p>
+<h2 class="rowlabel">Pick a show <span>Grades researched from each show’s cinematography — starting points, tuned against stills.</span></h2>
 <div class="shows" id="shows" role="group" aria-label="Show filters"></div>
 
-<p class="rowlabel">2 &middot; Tune it — two sliders only</p>
+<h2 class="rowlabel">Tune it <span>Two sliders only.</span></h2>
 <section class="controls">
 <div class="control"><label for="intensity">Intensity <output id="intensityOut">100%</output></label><input type="range" id="intensity" min="0" max="100" value="100"></div>
-<div class="control"><label for="grain">Grain <output id="grainOut">35</output></label><input type="range" id="grain" min="0" max="100" value="35"></div>
+<div class="control"><label for="grain">Grain <output id="grainOut">67</output></label><input type="range" id="grain" min="0" max="100" value="67"></div>
 <div class="actions">
-<button class="btn" id="downloadBtn" type="button" disabled>Download JPEG — highest quality</button>
+<button class="btn accent" id="downloadBtn" type="button" disabled>Download JPEG — highest quality</button>
 <button class="btn ghost" id="holdBtn" type="button" disabled>Hold to see original</button>
 <button class="btn ghost" id="resetBtn" type="button" disabled>Reset</button>
 </div>
 <p class="note">Download is JPEG at maximum quality — the format social media wants. Instagram and the rest turn PNGs into JPEGs anyway, so JPEG at full quality is the cleanest way home.</p>
 </section>
 </main>
-<footer><p><strong>Tzeva</strong> — ten shows, two sliders, one photo at a time. Built on GitHub Pages.</p></footer>
+<footer><p><strong>Tzeva</strong> — ten shows, two sliders, one photo at a time. Grades from DP and colourist interviews; Netflix theme with the accent changed to #8AA5FF. Built on GitHub Pages.</p></footer>
 <script>
 const FILTERS=[
-{id:'peaky',name:'Peaky Blinders',desc:'Cold blue-grey, smoke and soot.',swatch:'linear-gradient(90deg,#5a6b7d,#2b3442)',b:94,c:118,s:42,sep:22,h:-8,g:18,tint:'#5a6b7d',tintA:.18,grain:35},
-{id:'ozark',name:'Ozark',desc:'Cold teal, muted and gloomy.',swatch:'linear-gradient(90deg,#2a6b6b,#1d3a3a)',b:96,c:112,s:58,sep:12,h:18,g:8,tint:'#2a6b6b',tintA:.18,grain:22},
-{id:'breaking',name:'Breaking Bad',desc:'Warm desert amber, hard sun.',swatch:'linear-gradient(90deg,#c98a2e,#7a4a12)',b:104,c:122,s:118,sep:32,h:-12,g:0,tint:'#c98a2e',tintA:.20,grain:28},
-{id:'wednesday',name:'Wednesday',desc:'Gothic near-monochrome, cold purple edge.',swatch:'linear-gradient(90deg,#6b6b8a,#111116)',b:92,c:128,s:18,sep:8,h:-20,g:72,tint:'#6b6b8a',tintA:.15,grain:12},
-{id:'stranger',name:'Stranger Things',desc:'Warm 80s neon, red glow.',swatch:'linear-gradient(90deg,#b34724,#3a1414)',b:102,c:118,s:132,sep:28,h:-18,g:0,tint:'#b34724',tintA:.18,grain:30},
-{id:'crown',name:'The Crown',desc:'Soft gold, polished and royal.',swatch:'linear-gradient(90deg,#c9a86a,#5a4420)',b:105,c:108,s:102,sep:24,h:-6,g:0,tint:'#c9a86a',tintA:.16,grain:8},
-{id:'thrones',name:'Game of Thrones',desc:'Icy steel blue, desaturated.',swatch:'linear-gradient(90deg,#7a9ab5,#22303e)',b:94,c:116,s:48,sep:6,h:12,g:22,tint:'#7a9ab5',tintA:.20,grain:25},
-{id:'narcos',name:'Narcos',desc:'Yellowed 80s film, faded and dusty.',swatch:'linear-gradient(90deg,#d9b45a,#6b5316)',b:103,c:112,s:108,sep:38,h:-14,g:0,tint:'#d9b45a',tintA:.20,grain:32},
-{id:'dark',name:'Dark',desc:'Green-grey, heavy shadow.',swatch:'linear-gradient(90deg,#5a6b5a,#141a14)',b:90,c:120,s:52,sep:10,h:10,g:18,tint:'#5a6b5a',tintA:.18,grain:28},
-{id:'detective',name:'True Detective',desc:'Hazy yellow, southern gothic.',swatch:'linear-gradient(90deg,#d9c06a,#5a4a1a)',b:101,c:110,s:88,sep:42,h:-10,g:0,tint:'#d9c06a',tintA:.20,grain:30}
+{id:'peaky',name:'Peaky Blinders',desc:'Teal shadows, amber firelight, soft film grain.',swatch:'linear-gradient(90deg,#2E4A4F,#B98A3E)',b:93,c:108,s:70,sep:15,h:-10,g:0,tint:'#2E4A4F',tintA:.20,grain:67},
+{id:'ozark',name:'Ozark',desc:'Cold cyan, murky midtones, no true white or black.',swatch:'linear-gradient(90deg,#3A5A66,#171614)',b:88,c:102,s:62,sep:5,h:-14,g:0,tint:'#3A5A66',tintA:.22,grain:58},
+{id:'breaking',name:'Breaking Bad',desc:'Warm desert amber, hard sun, near-grainless.',swatch:'linear-gradient(90deg,#C98A2E,#2E6B8A)',b:106,c:118,s:105,sep:28,h:-12,g:0,tint:'#C98A2E',tintA:.18,grain:17},
+{id:'wednesday',name:'Wednesday',desc:'Near-monochrome, cold violet, sharp contrast.',swatch:'linear-gradient(90deg,#23232E,#B3B3B3)',b:90,c:122,s:38,sep:8,h:-5,g:0,tint:'#23232E',tintA:.20,grain:42},
+{id:'stranger',name:'Stranger Things',desc:'Warm Hawkins amber, 80s film grain.',swatch:'linear-gradient(90deg,#B96A2E,#1F4A4A)',b:102,c:115,s:92,sep:22,h:-8,g:0,tint:'#B96A2E',tintA:.16,grain:67},
+{id:'crown',name:'The Crown',desc:'Muted, faded, tungsten against daylight.',swatch:'linear-gradient(90deg,#8A7A66,#5A6A72)',b:100,c:102,s:82,sep:14,h:-6,g:0,tint:'#8A7A66',tintA:.14,grain:25},
+{id:'thrones',name:'Game of Thrones',desc:'Cold North blue-grey, desaturated.',swatch:'linear-gradient(90deg,#3A4550,#A67C2E)',b:88,c:112,s:68,sep:10,h:-12,g:0,tint:'#3A4550',tintA:.20,grain:42},
+{id:'narcos',name:'Narcos',desc:'Warm tropical gold, raw documentary grain.',swatch:'linear-gradient(90deg,#A67C2E,#3A5A2E)',b:103,c:114,s:108,sep:22,h:-10,g:0,tint:'#A67C2E',tintA:.18,grain:58},
+{id:'dark',name:'Dark',desc:'Cold blue-grey Winden, rain and slate.',swatch:'linear-gradient(90deg,#2E3D4A,#E8C832)',b:86,c:118,s:58,sep:5,h:-15,g:0,tint:'#2E3D4A',tintA:.22,grain:50},
+{id:'detective',name:'True Detective',desc:'Sickly yellow-green, bleached Louisiana sun.',swatch:'linear-gradient(90deg,#7A7A3A,#D9C06A)',b:104,c:110,s:72,sep:32,h:-10,g:0,tint:'#7A7A3A',tintA:.20,grain:75}
 ];
 const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
 const emptyEl=document.getElementById('empty'),fileNameEl=document.getElementById('fileName');
@@ -118,8 +155,8 @@ function render(targetCtx,w,h){
   targetCtx.filter=filterString(f,t);
   targetCtx.drawImage(img,0,0,w,h);
   targetCtx.filter='none';
-  if(!holding&&t>0){targetCtx.globalCompositeOperation='overlay';targetCtx.globalAlpha=f.tintA*t;targetCtx.fillStyle=f.tint;targetCtx.fillRect(0,0,w,h);targetCtx.globalAlpha=1;targetCtx.globalCompositeOperation='source-over';}
-  if(grain>0){const a=(grain/100)*0.32;targetCtx.globalAlpha=a;targetCtx.globalCompositeOperation='overlay';const ox=Math.random()*160|0,oy=Math.random()*160|0;for(let y=-oy;y<h;y+=160)for(let x=-ox;x<w;x+=160)targetCtx.drawImage(noise,x,y);targetCtx.globalAlpha=1;targetCtx.globalCompositeOperation='source-over';}
+  if(!holding&&t>0){targetCtx.globalCompositeOperation='soft-light';targetCtx.globalAlpha=f.tintA*t;targetCtx.fillStyle=f.tint;targetCtx.fillRect(0,0,w,h);targetCtx.globalAlpha=1;targetCtx.globalCompositeOperation='source-over';}
+  if(grain>0){const a=(grain/100)*0.12;targetCtx.globalAlpha=a;targetCtx.globalCompositeOperation='overlay';const ox=Math.random()*160|0,oy=Math.random()*160|0;for(let y=-oy;y<h;y+=160)for(let x=-ox;x<w;x+=160)targetCtx.drawImage(noise,x,y);targetCtx.globalAlpha=1;targetCtx.globalCompositeOperation='source-over';}
 }
 function drawPreview(){
   if(!img)return;
@@ -134,7 +171,7 @@ function loadImage(src,name){const im=new Image();im.crossOrigin='anonymous';im.
 const showsEl=document.getElementById('shows');
 FILTERS.forEach(function(f){
   const b=document.createElement('button');b.type='button';b.className='show';b.setAttribute('aria-pressed',f.id===filterId?'true':'false');
-  const sw=document.createElement('span');sw.className='swatch';sw.style.display='block';sw.style.background=f.swatch;b.appendChild(sw);
+  const sw=document.createElement('span');sw.className='swatch';sw.style.background=f.swatch;b.appendChild(sw);
   const h=document.createElement('h3');h.textContent=f.name;b.appendChild(h);
   const p=document.createElement('p');p.textContent=f.desc;b.appendChild(p);
   b.onclick=function(){filterId=f.id;grainEl.value=f.grain;grainOut.textContent=f.grain;document.querySelectorAll('.show').forEach(function(x){x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');drawPreview();};
